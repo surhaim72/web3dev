@@ -1,7 +1,10 @@
 require("@nomicfoundation/hardhat-toolbox");
 require("@chainlink/env-enc").config();
 // require("dotenv").config();
-require("./tasks")
+require("./tasks");
+require("hardhat-deploy");
+
+
 
 const SEPOLIA_RPC_URL = process.env.SEPOLIA_RPC_URL;
 const SEPOLIA_PRIVATE_KEY1 = process.env.SEPOLIA_PRIVATE_KEY1;
@@ -25,5 +28,15 @@ module.exports = {
   // 要禁用 Sourcify 验证并抑制相关消息，请设置enabled为false
   sourcify: {
       enabled: true,
-  }
+  },
+  namedAccounts: {
+    firstAccount: {
+      default: 0,
+    },
+    secondAccount: {
+      default: 1,
+    },
+  },
+
+  
 };

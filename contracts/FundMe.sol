@@ -22,7 +22,7 @@ contract FundMe {
     // --- 状态变量 ---
     mapping(address => uint256) public fundersToAmount;  // 投资者地址 → 存款金额（wei）
     uint256 constant public MINIMUM_VALUE = 100 * 10 ** 18;  // 最小存款金额：100 USD（18 位精度）
-    AggregatorV3Interface internal dataFeed;  // Chainlink ETH/USD 预言机实例
+    AggregatorV3Interface public dataFeed;  // Chainlink ETH/USD 预言机实例
     uint256 constant public TARGET = 1000 * 10 ** 18;  // 众筹目标：1000 USD
     address public owner;  // 合约所有者（生产商）
     uint256 public deploymentTimestamp;  // 合约部署时间戳
@@ -141,5 +141,9 @@ contract FundMe {
      */
     function setErc20Addr(address _erc20Addr) public onlyOwner {
         erc20Addr = _erc20Addr;
+    }
+    // 新增：兼容 getOwner() 测试调用
+    function getOwner() public view returns (address) {
+        return owner;
     }
 }
