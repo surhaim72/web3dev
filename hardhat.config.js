@@ -13,6 +13,10 @@ const ETHERSCAN_API_KEY = process.env.ETHERSCAN_API_KEY;
 
 /** @type import('hardhat/config').HardhatUserConfig */
 module.exports = {
+  defaultNetwork: "hardhat",
+  mocha: {
+    timeout: 300000,
+  },
   solidity: "0.8.24",
    networks: {
     sepolia: {
@@ -36,6 +40,10 @@ module.exports = {
     secondAccount: {
       default: 1,
     },
+  },
+  // 配置 gas 报告工具 enabled: true 表示启用 gas 报告功能 false表示关闭
+  gasReporter: {
+    enabled: true,
   },
 
   

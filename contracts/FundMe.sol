@@ -30,6 +30,9 @@ contract FundMe {
     address public erc20Addr;  // 预留：ERC20 代币地址（扩展用）
     bool public getFundSuccess = false;  // 标志：是否已成功提款
 
+    event FundWithdrawByOwner(uint256);
+    event RefundByFunder(address, uint256);
+
     // --- 修饰器 ---
     modifier windowClosed() {
         require(block.timestamp >= deploymentTimestamp + lockTime, "window is not closed");  // 检查是否超过锁定期
@@ -44,9 +47,9 @@ contract FundMe {
      * @dev 构造函数：初始化预言机、所有者和锁定期
      * @param _lockTime 锁定期时长（秒）
      */
-    constructor(uint256 _lockTime) {
+    constructor(uint256 _lockTime,address dataFeedAddr ) {
         // Sepolia 测试网 ETH/USD 预言机地址
-        dataFeed = AggregatorV3Interface(0xA8097A475D2237C86F7a8C7524aaDb54abCbD70C);
+        dataFeed = AggregatorV3Interface(dataFeedAddr);
         owner = msg.sender;  // 部署者为所有者
         deploymentTimestamp = block.timestamp;  // 记录部署时间
         lockTime = _lockTime;  // 设置锁定期
@@ -58,7 +61,7 @@ contract FundMe {
      */
     function fund() external payable {
         // 1. 检查存款金额是否 ≥ 100 USD
-        require(convertEthToUsd(msg.value) >= MINIMUM_VALUE, "Send more ETH");
+        require(convertEthToUsd(msg.value) >= MINIMUM_VALUE, "Send More ETH");
         // 2. 检查是否在锁定期内
         require(block.timestamp < deploymentTimestamp + lockTime, "window is closed");
         // 3. 记录投资者存款金额
@@ -102,11 +105,14 @@ contract FundMe {
         require(convertEthToUsd(address(this).balance) >= TARGET, "Target is not reached");
         // 2. 转账 ETH 给所有者（使用 call 避免 Gas 限制）
         bool success;
-        (success, ) = payable(owner).call{value: address(this).balance}("");
+        uint256 balance = address(this).balance;
+        (success, ) = payable(owner).call{value: balance}("");
         require(success, "transfer tx failed");
         // 3. 重置状态
         fundersToAmount[owner] = 0;  // 注意：此处应重置所有投资者的记录，而非仅所有者
         getFundSuccess = true;  // 标记提款成功
+        // emit event
+        emit FundWithdrawByOwner(balance);
     }
 
     /**
@@ -114,15 +120,26 @@ contract FundMe {
      */
     function refund() external windowClosed {
         // 1. 检查是否未达到目标金额
-        require(convertEthToUsd(address(this).balance) < TARGET, "Target is reached");
+        require(convertEthToUsd(address(this).balance) < TARGET, "target is reached");
         // 2. 检查投资者是否有存款记录
         require(fundersToAmount[msg.sender] != 0, "there is no fund for you");
         // 3. 退还 ETH
         bool success;
-        (success, ) = payable(msg.sender).call{value: fundersToAmount[msg.sender]}("");
+        uint256 balance = fundersToAmount[msg.sender];
+        /*
+        payable(msg.sender) - 将 msg.sender 地址转换为可支付地址类型
+        .call{value: balance} - 使用 call 方法发送 balance 数量的 wei
+        ("") - 调用空函数签名（不调用任何特定函数）
+        (success, ) - 接收返回值，只关心调用是否成功
+        */
+        (success, ) = payable(msg.sender).call{value: balance}("");
         require(success, "transfer tx failed");
         // 4. 清除存款记录
         fundersToAmount[msg.sender] = 0;
+        // 5. emit event
+        //触发事件通知：发射（emit）一个 RefundByFunder 事件，通知监听者有退款操作发生事件包含两个参数：退款接收者地址和退款金额
+        //便于外部追踪：允许前端应用或链下服务监听该事件，及时更新用户界面提供链上审计轨迹，便于验证退款操作的合法性
+        emit RefundByFunder(msg.sender, balance);
     }
 
     /**
@@ -141,9 +158,5 @@ contract FundMe {
      */
     function setErc20Addr(address _erc20Addr) public onlyOwner {
         erc20Addr = _erc20Addr;
-    }
-    // 新增：兼容 getOwner() 测试调用
-    function getOwner() public view returns (address) {
-        return owner;
     }
 }
