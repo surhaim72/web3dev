@@ -222,7 +222,7 @@ const {devlopmentChains} = require("../../helper-hardhat-config")
             await expect(fundMe.refund())
                 .to.emit(fundMe, "RefundByFunder")
                 .withArgs(firstAccount, ethers.parseEther("0.1"))
-                await expect(fundMe.refund())
+            
 
                 // 调用 FundMe 合约的 refund 函数，使用 expect 包装调用结果以便进行断言
                 // .to.emit(fundMe, "RefundByFunder")

@@ -1,0 +1,61 @@
+
+问题1：
+(base) taozhida@taozhidadeMacBook-Pro web3dev % npx hardhat test --network sepolia
+
+
+  test fundme contract
+the firstAccount is 0xA8097A475D2237C86F7a8C7524aaDb54abCbD70C
+skipping mock deployment
+    1) "before each" hook for "fund and getFund successfully"
+
+
+  0 passing (1m)
+  1 failing
+
+  1) test fundme contract
+       "before each" hook for "fund and getFund successfully":
+     ERROR processing /Users/taozhida/web3dev/deploy/01-deploy-fund-me.js:
+NetworkRequestError: A network request failed. This is an error from the block explorer, not Hardhat. Error: Connect Timeout Error
+    at Etherscan.isVerified (/Users/taozhida/web3dev/node_modules/@nomicfoundation/hardhat-verify/src/internal/etherscan.ts:140:13)
+    at processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at SimpleTaskDefinition.action (/Users/taozhida/web3dev/node_modules/@nomicfoundation/hardhat-verify/src/internal/tasks/etherscan.ts:108:20)
+    at Environment._runTaskDefinition (/Users/taozhida/web3dev/node_modules/hardhat/src/internal/core/runtime-environment.ts:351:14)
+    at Environment.run (/Users/taozhida/web3dev/node_modules/hardhat/src/internal/core/runtime-environment.ts:184:14)
+    at SimpleTaskDefinition.action (/Users/taozhida/web3dev/node_modules/@nomicfoundation/hardhat-verify/src/index.ts:313:9)
+    at Environment._runTaskDefinition (/Users/taozhida/web3dev/node_modules/hardhat/src/internal/core/runtime-environment.ts:351:14)
+    at Environment.run (/Users/taozhida/web3dev/node_modules/hardhat/src/internal/core/runtime-environment.ts:184:14)
+    at Object.module.exports [as func] (/Users/taozhida/web3dev/deploy/01-deploy-fund-me.js:59:17)
+    at DeploymentsManager.executeDeployScripts (/Users/taozhida/web3dev/node_modules/hardhat-deploy/src/DeploymentsManager.ts:1212:22)
+  Error: ERROR processing /Users/taozhida/web3dev/deploy/01-deploy-fund-me.js:
+  NetworkRequestError: A network request failed. This is an error from the block explorer, not Hardhat. Error: Connect Timeout Error
+      at Etherscan.isVerified (node_modules/@nomicfoundation/hardhat-verify/src/internal/etherscan.ts:140:13)
+      at processTicksAndRejections (node:internal/process/task_queues:95:5)
+      at SimpleTaskDefinition.action (node_modules/@nomicfoundation/hardhat-verify/src/internal/tasks/etherscan.ts:108:20)
+      at Environment._runTaskDefinition (node_modules/hardhat/src/internal/core/runtime-environment.ts:351:14)
+      at Environment.run (node_modules/hardhat/src/internal/core/runtime-environment.ts:184:14)
+      at SimpleTaskDefinition.action (node_modules/@nomicfoundation/hardhat-verify/src/index.ts:313:9)
+      at Environment._runTaskDefinition (node_modules/hardhat/src/internal/core/runtime-environment.ts:351:14)
+      at Environment.run (node_modules/hardhat/src/internal/core/runtime-environment.ts:184:14)
+      at Object.module.exports [as func] (deploy/01-deploy-fund-me.js:59:17)
+      at DeploymentsManager.executeDeployScripts (node_modules/hardhat-deploy/src/DeploymentsManager.ts:1212:22)
+      at DeploymentsManager.executeDeployScripts (node_modules/hardhat-deploy/src/DeploymentsManager.ts:1215:19)
+      at processTicksAndRejections (node:internal/process/task_queues:95:5)
+      at DeploymentsManager.runDeploy (node_modules/hardhat-deploy/src/DeploymentsManager.ts:1061:5)
+      at Object.fixture (node_modules/hardhat-deploy/src/DeploymentsManager.ts:316:9)
+      at Context.<anonymous> (test/staging/FundMe.staging.test.js:12:9)
+
+      解决方式：
+
+
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+npx hardhat test
+
+/Users/taozhida/web3dev/node_modules/hardhat/src/internal/hardhat-network/provider/provider.ts:359
+        error = encodeSolidityStackTrace(response.error.message, stackTrace);
+                                        ^
+Error: VM Exception while processing transaction: reverted with reason string 'there is no fund for you'
+    at FundMe.refund (contracts/FundMe.sol:157)
+    at EdrProviderWrapper.request (/Users/taozhida/web3dev/node_modules/hardhat/src/internal/hardhat-network/provider/provider.ts:359:41)
+    at HardhatEthersSigner.sendTransaction (/Users/taozhida/web3dev/node_modules/@nomicfoundation/hardhat-ethers/src/signers.ts:181:18)
+    at send (/Users/taozhida/web3dev/node_modules/ethers/src.ts/contract/contract.ts:313:20)
+    at Proxy.refund (/Users/taozhida/web3dev/node_modules/ethers/src.ts/contract/contract.ts:352:16)
