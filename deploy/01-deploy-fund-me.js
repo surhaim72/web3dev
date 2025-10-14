@@ -56,10 +56,18 @@ const {devlopmentChains, networkConfig, LOCK_TIME, CONFIRMATIONS} = require("../
             // 确保合约已经部署并且有足够的区块确认
             // remove deployments directory or add --reset flag if you redeploy contract
             if(hre.network.config.chainId == 11155111 && process.env.ETHERSCAN_API_KEY) {
-                await hre.run("verify:verify", {
-                    address: fundMe.address,
-                    constructorArguments: [LOCK_TIME, dataFeedAddr],
-                });        
+               console.log("Waiting for block confirmations...");
+               await new Promise(resolve => setTimeout(resolve, 60000)); // 等待30秒
+                try {
+                    await hre.run("verify:verify", {
+                        address: fundMe.address,
+                        constructorArguments: [LOCK_TIME, dataFeedAddr],
+                    });   
+                    console.log("Contract verified successfully!");    
+                } catch (error) {
+                    console.log("Verification failed:", error.message);
+                    console.log("Continuing with deployment...");
+                } 
             } else {
                 console.log("Network is not sepolia, verification skipped...")
             }
